@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Profile | ReviseHub</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="dashboard-content">
+      <h1>Your Profile</h1>
+            {% with messages = get_flashed_messages() %} {% if messages %}
+      <div class="flash">
+        {% for message in messages %}
+        <p>{{ message }}</p>
+        {% endfor %}
+      </div>
+      {% endif %} {% endwith %}
+
+      <section class="profile-header">
+        {% if user['photo'] %}
+        <img
+          class="avatar avatar-large"
+          src="{{ url_for('static', filename='uploads/' + user['photo']) }}"
+          alt="Profile photo"
+        />
+        {% else %}
+        <div class="avatar avatar-large avatar-placeholder">
+          {{ user['username'][0]|upper }}
+        </div>
+        {% endif %}
+
+        <div class="profile-info">
+          <h2>{{ user['full_name'] or user['username'] }}</h2>
+          <p class="profile-sub">@{{ user['username'] }}</p>
+          <p class="profile-sub">{{ user['email'] }}</p>
+          <span class="badge">{{ user['role'] }}</span>
+        </div>
+      </section>
+
+      <form
+        class="photo-form"
+        action="{{ url_for('upload_photo') }}"
+        method="POST"
+        enctype="multipart/form-data"
+      >
+        <input type="file" name="photo" accept="image/*" required />
+        <button type="submit" class="send-btn">Upload photo</button>
+      </form>
+
+      <section class="profile-stats">
+        <div class="stat-card">
+          <h3>{{ journey_count }}</h3>
+          <p>Learning journeys</p>
+        </div>
+        <div class="stat-card">
+          <h3>{{ user['course'] or '-' }}</h3>
+          <p>Course</p>
+        </div>
+      </section>
+
+      <section class="profile-details">
+        <h2>Edit details</h2>
+
+        <form action="{{ url_for('update_profile') }}" method="POST">
+          <label for="full_name">Full name</label>
+          <input
+            type="text"
+            id="full_name"
+            name="full_name"
+            value="{{ user['full_name'] or '' }}"
+            placeholder="e.g. Shadrach Muthui"
+          />
+
+          <label for="course">Course</label>
+          <input
+            type="text"
+            id="course"
+            name="course"
+            value="{{ user['course'] or '' }}"
+            placeholder="e.g. Computer Science, Year 1"
+          />
+
+          <label for="bio">About me</label>
+          <textarea id="bio" name="bio" placeholder="Tell us about yourself...">{{ user['bio'] or '' }}</textarea>
+
+          <button type="submit" class="send-btn">Save changes</button>
+        </form>
+      </section>
+
+            <section class="danger-zone">
+        <h2>Account</h2>
+
+        <a class="undo-btn" href="{{ url_for('logout') }}">Logout</a>
+
+        <details class="delete-box">
+          <summary>Delete my account</summary>
+          <p>
+            This permanently deletes your account, journeys, lessons, chats
+            and photo. It cannot be undone.
+          </p>
+
+          <form
+            action="{{ url_for('delete_account') }}"
+            method="POST"
+            onsubmit="return confirm('Delete your account for good? This cannot be undone.');"
+          >
+            <label for="delete-password">Type your password to confirm</label>
+            <input
+              type="password"
+              id="delete-password"
+              name="password"
+              required
+            />
+            <button type="submit" class="delete-btn">Delete my account</button>
+          </form>
+        </details>
+      </section>
+
+      <div class="journey-links">
+        <a class="back-link" href="{{ url_for('dashboard') }}">← Dashboard</a>
+      </div>
+    </div>
+  </body>
+</html>

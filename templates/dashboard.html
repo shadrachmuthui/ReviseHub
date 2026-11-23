@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard | ReviseHub</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="dashboard-layout">
+      <aside class="sidebar">
+        <header class="top-bar">
+          <h2>ReviseHub</h2>
+        </header>
+
+        <div class="dashboard-menu">
+          <a href="/create_journey">Create Journey</a>
+          <a href="/search">Search</a>
+          <a href="/my_courses">My courses</a>
+          <a href="/profile">My Profile</a>
+          <a href="/logout">Logout</a>
+        </div>
+      </aside>
+
+      <main class="dashboard-content">
+        <div class="greeting">
+          {% if photo %}
+          <img
+            class="avatar avatar-small"
+            src="{{ url_for('static', filename='uploads/' + photo) }}"
+            alt="Profile photo"
+          />
+          {% else %}
+          <div class="avatar avatar-small avatar-placeholder">
+            {{ (display_name|trim)[:1]|upper }}
+          </div>
+          {% endif %}
+
+          <a href="/profile" class="greeting-name">
+            <h2>Hello, {{ display_name }}!</h2>
+          </a>
+        </div>
+
+        <p class="dash-sub">Here is how your learning is going.</p>
+
+        {% if active_journey %}
+
+        <section class="stats-row">
+          <div class="stat-card">
+            <h3>{{ journey_count }}</h3>
+            <p>Journeys</p>
+          </div>
+          <div class="stat-card">
+            <h3>{{ lessons_done }} / {{ lessons_total }}</h3>
+            <p>Lessons done</p>
+          </div>
+          <div class="stat-card">
+            <h3>{{ overall_progress }}%</h3>
+            <p>Overall progress</p>
+          </div>
+        </section>
+
+        <section class="journey-section">
+          <div class="featured-card">
+            <p class="featured-label">Continue where you left off</p>
+
+            <div class="journey-top">
+              <h3>{{ active_journey[1] }}</h3>
+              <span class="badge">{{ active_journey[3] }}</span>
+            </div>
+            <p class="topic">{{ active_journey[2] }}</p>
+
+            <div class="progress">
+              <div class="progress-fill" data-width="{{ progress }}"></div>
+            </div>
+
+            <div class="featured-bottom">
+              <small>{{ progress }}% complete</small>
+              <a
+                class="continue-btn"
+                href="{{ url_for('open_journey', journey_id=active_journey[0]) }}"
+              >
+                Continue Learning
+              </a>
+            </div>
+          </div>
+        </section>
+
+        {% if others %}
+        <section class="recent-section">
+          <h2>Your other journeys</h2>
+
+          {% for j in others %}
+          <a
+            class="recent-row"
+            href="{{ url_for('open_journey', journey_id=j['id']) }}"
+          >
+            <div class="recent-info">
+              <h3>{{ j['title'] }}</h3>
+              <p>{{ j['prompt'] }}</p>
+            </div>
+
+            <div class="recent-progress">
+              <div class="progress">
+                <div class="progress-fill" data-width="{{ j['progress'] }}"></div>
+              </div>
+              <small>{{ j['progress'] }}%</small>
+            </div>
+          </a>
+          {% endfor %}
+        </section>
+        {% endif %}
+
+        <a class="view-all" href="/my_courses">View all my journeys →</a>
+
+        {% else %}
+
+        <section class="journey-section">
+          <p>You haven't created any learning journeys yet.</p>
+          <a class="continue-btn" href="/create_journey"
+            >Create your first journey</a
+          >
+        </section>
+
+        {% endif %}
+      </main>
+    </div>
+
+    <script>
+      document.querySelectorAll(".progress-fill").forEach(function (bar) {
+        bar.style.width = bar.dataset.width + "%";
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Search | ReviseHub</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="dashboard-content">
+      <h1>Search</h1>
+
+      <form class="search-form" action="{{ url_for('search') }}" method="GET">
+        <input
+          type="search"
+          name="q"
+          value="{{ q }}"
+          placeholder="Search your topics and notes..."
+          autofocus
+        />
+        <button type="submit" class="send-btn">Search</button>
+      </form>
+
+      {% if q %}
+      <p class="search-count">
+        {{ results|length }} result{% if results|length != 1 %}s{% endif %} for
+        "{{ q }}"
+      </p>
+
+      {% for r in results %}
+      <a
+        class="search-result"
+        href="{{ url_for('open_journey', journey_id=r['journey_id']) }}#lesson-{{ r['lesson_id'] }}"
+      >
+        <span class="search-journey">{{ r['journey_title'] }}</span>
+        <h3>{{ r['topic'] }}</h3>
+        {% if r['snippet'] %}
+        <p>{{ r['snippet'] }}</p>
+        {% endif %}
+      </a>
+      {% else %}
+      <p class="no-lessons">
+        Nothing found. Try a different word, or check the spelling.
+      </p>
+      {% endfor %} {% else %}
+      <p class="no-lessons">Type a word to search all your journeys.</p>
+      {% endif %}
+
+      <div class="journey-links">
+        <a class="back-link" href="{{ url_for('dashboard') }}">← Dashboard</a>
+      </div>
+    </div>
+  </body>
+</html>
