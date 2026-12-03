@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ journey['title'] }} | ReviseHub</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="journey-shell">
+      <!-- Top bar: stays in place -->
+      <header class="j-top">
+        <div class="j-top-row">
+          <div class="j-heading">
+            <h1>{{ journey['title'] }}</h1>
+            {% if journey['prompt'] %}
+            <p class="j-goal">{{ journey['prompt'] }}</p>
+            {% endif %}
+          </div>
+          <div class="j-links">
+            <a class="back-link" href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a class="back-link" href="{{ url_for('my_courses') }}"
+              >My courses</a
+            >
+          </div>
+        </div>
+
+        <div class="j-progress">
+          <div class="progress">
+            <div class="progress-fill" data-width="{{ progress }}"></div>
+          </div>
+          <small
+            >{{ progress }}% complete ({{ done_count }} of {{ total_count }}
+            lessons done)</small
+          >
+        </div>
+      </header>
+
+      <div class="j-body">
+        <!-- Left: topics -->
+        <aside class="j-list">
+          <h2>Topics</h2>
+
+          <div class="j-items">
+            {% for lesson in lessons %}
+            <button
+              type="button"
+              class="j-item {% if lesson['done'] %}is-done{% endif %}"
+              data-id="{{ lesson['id'] }}"
+              onclick="selectLesson(this.dataset.id)"
+            >
+              <span class="j-num">{{ loop.index }}</span>
+              <span class="j-title">{{ lesson['topic'] }}</span>
+            </button>
+            {% else %}
+            <p class="j-none">No topics yet.</p>
+            {% endfor %}
+          </div>
+
+          <details class="j-add" {% if not lessons %}open{% endif %}>
+            <summary>+ Add topic</summary>
+            <form
+              action="{{ url_for('ask_lesson', journey_id=journey['id']) }}"
+              method="POST"
+              onsubmit="
+                var b = this.querySelector('button');
+                b.disabled = true;
+                b.textContent = 'Writing notes...';
+              "
+            >
+              <textarea
+                name="question"
+                rows="2"
+                placeholder="e.g. Mean, median and mode"
+                required
+              ></textarea>
+              <button type="submit" class="send-btn">Add topic</button>
+            </form>
+          </details>
+        </aside>
+
+        <!-- Right: the open lesson -->
+        <main class="j-main">
+          {% with flashes = get_flashed_messages() %} {% if flashes %}
+          <div class="flash">
+            {% for message in flashes %}
+            <p>{{ message }}</p>
+            {% endfor %}
+          </div>
+          {% endif %} {% endwith %} {% for lesson in lessons %}
+          <section
+            class="j-lesson"
+            id="panel-{{ lesson['id'] }}"
+            data-id="{{ lesson['id'] }}"
+            hidden
+          >
+            <div class="j-lesson-head">
+              <h2>{{ lesson['topic'] }}</h2>
+
+              <div class="j-head-actions">
+                {% if lesson['done'] %}
+                <span class="badge badge-done">done</span>
+                {% endif %} {% if lesson['content'] %}
+                <form
+                  action="{{ url_for('toggle_lesson', lesson_id=lesson['id']) }}"
+                  method="POST"
+                >
+                  <button
+                    type="submit"
+                    class="{% if lesson['done'] %}undo-btn{% else %}send-btn{% endif %}"
+                  >
+                    {% if lesson['done'] %}Mark as not done{% else %}Mark as
+                    done{% endif %}
+                  </button>
+                </form>
+                {% endif %}
+              </div>
+            </div>
+
+            {% if lesson['content'] %}
+            <div class="chat-thread j-scroll" id="thread-{{ lesson['id'] }}">
+              <div class="msg msg-ai">{{ lesson['content'] }}</div>
+
+              {% for m in messages.get(lesson['id'], []) %}
+              <div
+                class="msg {% if m['role'] == 'user' %}msg-user{% else %}msg-ai{% endif %}"
+              >
+                {{ m['text'] }}
+              </div>
+              {% endfor %}
+            </div>
+
+            <div class="chat-input">
+              <textarea
+                id="input-{{ lesson['id'] }}"
+                class="chat-box"
+                data-lesson="{{ lesson['id'] }}"
+                rows="2"
+                placeholder="Ask a follow-up question... (Enter = new line, Ctrl+Enter = send)"
+              ></textarea>
+              <button
+                type="button"
+                class="undo-btn quick-btn"
+                data-lesson="{{ lesson['id'] }}"
+                onclick="sendFollowUp(this.dataset.lesson, 'Summarize this lesson in 5 short points for quick revision.')"
+              >
+                Summarize
+              </button>
+
+              <button
+                type="button"
+                id="send-{{ lesson['id'] }}"
+                class="send-btn"
+                data-lesson="{{ lesson['id'] }}"
+                onclick="sendFollowUp(this.dataset.lesson)"
+              >
+                Send
+              </button>
+            </div>
+            {% else %}
+            <div class="j-scroll j-empty">
+              <p>No notes yet for this topic.</p>
+              <form
+                action="{{ url_for('get_notes', lesson_id=lesson['id']) }}"
+                method="POST"
+                onsubmit="
+                  var b = this.querySelector('button');
+                  b.disabled = true;
+                  b.textContent = 'Getting notes...';
+                "
+              >
+                <button type="submit" class="send-btn">Get notes</button>
+              </form>
+            </div>
+            {% endif %}
+          </section>
+          {% endfor %} {% if not lessons %}
+          <div class="j-placeholder">
+            <p>Add your first topic on the left to get started.</p>
+          </div>
+          {% endif %}
+        </main>
+      </div>
+    </div>
+
+    <script>
+      // Progress bar width
+      document.querySelectorAll(".progress-fill").forEach(function (bar) {
+        bar.style.width = bar.dataset.width + "%";
+      });
+
+      // Show one lesson, hide the others
+      function selectLesson(id) {
+        id = String(id);
+
+        document.querySelectorAll(".j-lesson").forEach(function (panel) {
+          panel.hidden = panel.dataset.id !== id;
+        });
+
+        document.querySelectorAll(".j-item").forEach(function (item) {
+          item.classList.toggle("active", item.dataset.id === id);
+        });
+
+        history.replaceState(null, "", "#lesson-" + id);
+                // Size the draft box correctly now that its panel is visible
+        const draftBox = document.getElementById("input-" + id);
+        if (draftBox) growBox(draftBox);
+
+        // Start at the top of fresh notes, at the bottom of a conversation
+        const thread = document.getElementById("thread-" + id);
+        if (thread) {
+          thread.scrollTop =
+            thread.children.length > 1 ? thread.scrollHeight : 0;
+        }
+      }
+
+      // Open the right lesson when the page loads
+      (function () {
+        const items = document.querySelectorAll(".j-item");
+        if (!items.length) return;
+
+        let target = items[items.length - 1].dataset.id;
+
+        if (location.hash.indexOf("#lesson-") === 0) {
+          const wanted = location.hash.replace("#lesson-", "");
+          if (document.getElementById("panel-" + wanted)) target = wanted;
+        }
+
+        selectLesson(target);
+      })();
+
+      // Add a message bubble to a lesson's conversation
+      function addMessage(thread, text, classes) {
+        const div = document.createElement("div");
+        div.className = "msg " + classes;
+        div.textContent = text;
+        thread.appendChild(div);
+        thread.scrollTop = thread.scrollHeight;
+        return div;
+      }
+
+      // Send a follow-up question, or a preset one like "Summarize"
+      async function sendFollowUp(lessonId, preset) {
+        const box = document.getElementById("input-" + lessonId);
+        const thread = document.getElementById("thread-" + lessonId);
+        const buttons = box.closest(".chat-input").querySelectorAll("button");
+
+        const text = (preset || box.value).trim();
+        if (!text) return;
+
+        addMessage(thread, text, "msg-user");
+
+                if (!preset) {
+          box.value = "";
+          box.style.height = "auto";
+          try {
+            localStorage.removeItem("revisehub-draft-" + lessonId);
+          } catch (err) {}
+        }
+
+        buttons.forEach(function (b) {
+          b.disabled = true;
+        });
+
+        const reply = addMessage(thread, "Thinking...", "msg-ai msg-thinking");
+
+        try {
+          const res = await fetch("/lesson/" + lessonId + "/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: text }),
+          });
+          const data = await res.json();
+          reply.textContent =
+            data.answer || data.error || "Something went wrong.";
+        } catch (err) {
+          reply.textContent = "Network error. Please try again.";
+        }
+
+        reply.classList.remove("msg-thinking");
+        thread.scrollTop = thread.scrollHeight;
+        buttons.forEach(function (b) {
+          b.disabled = false;
+        });
+        box.focus();
+      }
+
+              // Make a chat box as tall as its text, up to 45% of the screen
+      function growBox(box) {
+        if (box.offsetParent === null) return; // hidden topic, skip
+
+        const limit = window.innerHeight * 0.45;
+        box.style.height = "auto";
+        box.style.height = Math.min(box.scrollHeight, limit) + "px";
+        box.style.overflowY = box.scrollHeight > limit ? "auto" : "hidden";
+      }
+
+      // Chat boxes: Enter adds a new line, Ctrl+Enter sends,
+      // and unsent text is kept as a draft in this browser
+      document.querySelectorAll(".chat-box").forEach(function (box) {
+        const key = "revisehub-draft-" + box.dataset.lesson;
+
+        // Put back a saved draft
+        try {
+          const saved = localStorage.getItem(key);
+          if (saved) {
+            box.value = saved;
+            growBox(box);
+          }
+        } catch (err) {}
+
+        box.addEventListener("input", function () {
+          growBox(box);
+
+          try {
+            if (box.value.trim()) {
+              localStorage.setItem(key, box.value);
+            } else {
+              localStorage.removeItem(key);
+            }
+          } catch (err) {}
+        });
+
+        box.addEventListener("keydown", function (event) {
+          if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+            event.preventDefault();
+            sendFollowUp(box.dataset.lesson);
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

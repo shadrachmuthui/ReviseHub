@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ReviseHub</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <header>
+      <h2>ReviseHub</h2>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/#features">Features</a>
+        <a href="/register">Register</a>
+        <a href="/login">Login</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <h1>Prepare Smarter. Perform Better.</h1>
+        <p>
+          Learn any topic with an AI tutor, study with lessons, and track your
+          progress in one place.
+        </p>
+
+        <div class="hero-buttons">
+          <a href="/register" class="btn">Get Started</a>
+          <a href="/login" class="btn btn-light">Login</a>
+        </div>
+      </section>
+
+      <section id="features" class="features">
+        <h2>What ReviseHub Offers</h2>
+
+        <div class="feature-grid">
+          <div class="feature-card">
+            <h3>AI tutor</h3>
+            <p>Ask questions and get clear explanations any time.</p>
+          </div>
+
+          <div class="feature-card">
+            <h3>Learning journeys</h3>
+            <p>Create a journey for any subject and learn step by step.</p>
+          </div>
+
+          <div class="feature-card">
+            <h3>Study notes</h3>
+            <p>Add lessons and notes to each journey and keep them organized.</p>
+          </div>
+
+          <div class="feature-card">
+            <h3>Track progress</h3>
+            <p>See how far you've come and what to revise next.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 ReviseHub. Learn smarter.</p>
+    </footer>
+  </body>
+</html>

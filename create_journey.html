@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Journey | ReviseHub</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="journey_container">
+      <h1>What do you want to learn?</h1>
+      <p>Type a subject or topic and the AI will write your first notes.</p>
+
+      <form
+        action="{{ url_for('create_journey') }}"
+        method="POST"
+        onsubmit="var b = this.querySelector('button'); b.disabled = true; b.textContent = 'Writing your notes...';"
+      >
+        <input
+          type="text"
+          name="title"
+          placeholder="e.g. Python loops"
+          maxlength="120"
+          required
+          autofocus
+        />
+
+        <button type="submit">Start learning</button>
+      </form>
+
+      <a class="back-link" href="{{ url_for('dashboard') }}">← Back to dashboard</a>
+    </div>
+  </body>
+</html>

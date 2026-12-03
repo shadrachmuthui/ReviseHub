@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login | ReviseHub</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="auth-container">
+      <div class="auth-image">
+        <img
+          src="{{ url_for('static', filename='css/images/studying.jpg') }}"
+          alt="Student studying"
+        />
+      </div>
+
+      <div class="auth-card">
+        <h1>Welcome Back</h1>
+
+        {% with notes = get_flashed_messages() %} {% for note in notes %}
+        <div class="form-ok">{{ note }}</div>
+        {% endfor %} {% endwith %} {% if error %}
+        <div class="form-error">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST" action="/login">
+          <label for="email">Email</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            value="{{ email }}"
+            required
+          />
+
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required />
+
+          <button type="submit">Login</button>
+        </form>
+
+        <p>Don't have an account? <a href="/register">Register here</a></p>
+      </div>
+    </div>
+  </body>
+</html>
